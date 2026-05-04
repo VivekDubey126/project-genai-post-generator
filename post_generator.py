@@ -13,30 +13,35 @@ def get_length_str(length):
         return "11 to 15 lines"
 
 
-def generate_post(length, language, tag):
-    prompt = get_prompt(length, language, tag)
+def generate_post(length, language, tag, tone="Professional", audience="General Network"):
+    prompt = get_prompt(length, language, tag, tone, audience)
     response = llm.invoke(prompt)
     return response.content
 
 
-def get_prompt(length, language, tag):
+def get_prompt(length, language, tag, tone, audience):
     length_str = get_length_str(length)
 
     prompt = f'''
     Generate a LinkedIn post using the below information. No preamble.
 
+
     1) Topic: {tag}
     2) Length: {length_str}
     3) Language: {language}
+    4) Tone/Voice: {tone}
+    5) Target Audience: {audience}
+    
     If Language is Hinglish then it means it is a mix of Hindi and English. 
     The script for the generated post should always be English.
+    Ensure the writing strictly adheres to the requested Tone and speaks directly to the Target Audience.
     '''
     # prompt = prompt.format(post_topic=tag, post_length=length_str, post_language=language)
 
     examples = few_shot.get_filtered_posts(length, language, tag)
 
     if len(examples) > 0:
-        prompt += "4) Use the writing style as per the following examples."
+        prompt += "\n\n6) Use the writing style as per the following examples."
 
     for i, post in enumerate(examples):
         post_text = post['text']
