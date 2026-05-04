@@ -1,3 +1,4 @@
+import json
 from llm_helper import llm
 from few_shot import FewShotPosts
 
@@ -52,6 +53,35 @@ def get_prompt(length, language, tag, tone, audience):
 
     return prompt
 
+def evaluate_post(post):
+    """
+    Evaluates a generated post and returns a Viral Score and brief feedback.
+    """
+    prompt = f'''
+    You are an expert LinkedIn ghostwriter. Evaluate the following post based on these criteria:
+    1. Hook strength (Does it grab attention?)
+    2. Readability (Short sentences, good spacing)
+    3. Call to Action (Does it encourage comments?)
+    
+    Give it a score out of 100 and a 1-sentence piece of feedback.
+    You MUST respond with ONLY a valid JSON object in this format:
+    {{
+        "score": 85,
+        "feedback": "Great hook, but try adding more line breaks."
+    }}
+    
+    Post to evaluate:
+    {post}
+    '''
+    try:
+        response = llm.invoke(prompt)
+        text = response.content.replace('```json', '').replace('```', '').strip()
+        data = json.loads(text)
+        return data
+    except Exception as e:
+        return {"score": 0, "feedback": "Evaluation failed: " + str(e)}
 
 if __name__ == "__main__":
-    print(generate_post("Medium", "English", "Mental Health"))
+    test_post = generate_post("Medium", "English", "Mental Health")
+    print("Post:", test_post)
+    print("Evaluation:", evaluate_post(test_post))
